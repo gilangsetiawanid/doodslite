@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags Utama -->
+    <title>Doodslite - Pemutar Video HLS Tercepat & Tanpa Buffering</title>
+    <meta name="description" content="Doodslite adalah platform streaming video HLS ultra cepat. Nonton video favorit Anda dengan kualitas maksimal, hemat kuota, dan tanpa buffering.">
+    <meta name="keywords" content="doodslite, nonton video, hls player, streaming film, video cepat, pemutar video online, doodstream bypass">
+    <meta name="author" content="Doodslite">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://doodslite.com/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://doodslite.com/">
+    <meta property="og:title" content="Doodslite - Pemutar Video HLS Tercepat">
+    <meta property="og:description" content="Platform streaming video masa depan dengan teknologi HLS yang ringan dan responsif.">
+    <meta property="og:image" content="https://placehold.co/1200x630/020617/38bdf8?text=Doodslite+Video+Player">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://doodslite.com/">
+    <meta property="twitter:title" content="Doodslite - Pemutar Video HLS Tercepat">
+    <meta property="twitter:description" content="Nonton video tanpa hambatan dengan teknologi streaming terbaik.">
+
+    <!-- Structured Data (JSON-LD) untuk SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Doodslite",
+      "url": "https://doodslite.com",
+      "description": "Pemutar video HLS ultra cepat untuk pengalaman streaming tanpa gangguan.",
+      "applicationCategory": "EntertainmentApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0"
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --bg: #020617; --accent: #38bdf8; }
+        body { font-family: system-ui, sans-serif; background: var(--bg); color: #f8fafc; margin: 0; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; transition: opacity 0.3s ease-in-out; }
+        @media (min-width: 768px) { .video-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; } }
+        .nav-link { padding: 8px 14px; font-size: 11px; font-weight: 700; color: #94a3b8; border-radius: 10px; background: #111827; white-space: nowrap; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; cursor: pointer; }
+        .nav-link.active { color: var(--accent); background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.4); }
+        #moreFoldersContainer { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), margin 0.3s, opacity 0.3s; opacity: 0; }
+        #moreFoldersContainer.expanded { max-height: 500px; margin-top: 12px; opacity: 1; }
+        .dropdown-item { padding: 10px 12px; font-size: 11px; font-weight: 600; color: #94a3b8; background: #111827; border-radius: 8px; text-align: center; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; cursor: pointer; }
+        .dropdown-item.active { color: var(--accent); background: rgba(56, 189, 248, 0.1); border-color: var(--accent); }
+        .skeleton { background: #1e293b; border-radius: 15px; height: 120px; animation: skeleton-pulse 1.5s infinite linear; }
+        @keyframes skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .video-container { position: relative; width: 100%; background: #000; overflow: hidden; }
+        .live-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center; pointer-events: none; }
+        .live-indicator { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: linear-gradient(to right, rgba(34, 197, 94, 0.1), rgba(255, 255, 255, 0.03)); border-radius: 9999px; border: 1px solid rgba(34, 197, 94, 0.2); box-shadow: 0 0 15px rgba(34, 197, 94, 0.05); }
+        .live-dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; position: relative; }
+        .live-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #22c55e; animation: pulse-live 2s infinite; }
+        @keyframes pulse-live { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        @media (max-width: 360px) { .live-center { display: none; } }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-white/5 px-4 py-4 flex justify-between items-center h-[64px]">
+        <div class="flex items-center gap-2" onclick="location.reload()" style="cursor: pointer;">
+            <div class="bg-blue-600 p-1 rounded-md">
+                <i data-lucide="zap" class="w-4 h-4 text-white fill-current"></i>
+            </div>
+            <h1 class="font-black text-white uppercase tracking-tighter text-lg italic">
+                Dood<span class="text-blue-400">slite</span>
+            </h1>
+        </div>
+
+        <div class="live-center">
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                <span class="text-[9px] font-black text-green-400 uppercase tracking-widest">Live</span>
+            </div>
+        </div>
+
+        <div class="flex items-center">
+            <a href="https://t.me/doodslite" target="_blank" class="flex items-center gap-1.5 bg-[#0088cc20] text-[#0088cc] border border-[#0088cc40] px-3 py-1.5 rounded-lg text-[10px] font-black uppercase">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>TELEGRAM</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- SEO Teks Tersembunyi untuk Crawler -->
+    <div class="sr-only">
+        <h2>Tentang Doodslite</h2>
+        <p>Nikmati layanan streaming video tercepat. Doodslite memudahkan Anda mengakses konten video HLS dengan navigasi folder yang rapi dan fitur pencarian instan.</p>
+    </div>
+
+    <!-- Search & Navigation -->
+    <section class="p-4 bg-slate-950/50 sticky top-[64px] z-40 border-b border-white/5 backdrop-blur-sm">
+        <label for="search" class="sr-only">Cari Video</label>
+        <div class="relative mb-4">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+            <input type="text" id="search" placeholder="Cari video favorit Anda..." class="w-full bg-slate-900/80 border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500/50 transition-all text-white">
+        </div>
+        
+        <nav class="flex flex-col">
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
+                    <button id="btn-all" onclick="changeFolder('all', this)" class="nav-link active uppercase">Semua Video</button>
+                    <div id="mainFolders" class="flex gap-2"></div>
+                </div>
+                
+                <button id="btnMore" onclick="toggleReadMore()" class="nav-link flex items-center gap-2 border-dashed border-slate-700 hidden">
+                    <span id="moreText">Lainnya</span> 
+                    <i data-lucide="chevron-down" id="moreIcon" class="w-3 h-3 transition-transform"></i>
+                </button>
+            </div>
+
+            <div id="moreFoldersContainer">
+                <div id="dropdownList" class="grid grid-cols-2 gap-2 pb-2"></div>
+            </div>
+        </nav>
+    </section>
+
+    <!-- Video Feed -->
+    <main class="p-4" id="mainContent">
+        <h2 class="sr-only">Daftar Video Terbaru</h2>
+        <div id="videoGrid" class="video-grid opacity-100">
+            <!-- Skeleton Loading -->
+            <div class="skeleton"></div><div class="skeleton"></div>
+            <div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-8 text-center border-t border-white/5 bg-slate-950/50">
+        <p class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Doodslite &copy; 2025 - Platform Streaming Video Tercepat</p>
+        <div class="mt-2 text-[9px] text-slate-600 px-4">
+            Layanan ini dioptimalkan untuk performa tinggi dan aksesibilitas maksimal di semua perangkat.
+        </div>
+    </footer>
+
+    <!-- Player Modal -->
+    <section id="player" class="fixed inset-0 z-[2000] bg-black/98 hidden flex-col transition-all duration-300" aria-modal="true" role="dialog">
+        <div class="flex justify-between items-center p-4 border-b border-white/5 bg-slate-950">
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black text-blue-500 uppercase tracking-widest">Video Player</span>
+                <span id="videoStatus" class="text-[8px] text-slate-500 uppercase">Streaming High Speed</span>
+            </div>
+            <button onclick="closePlayer()" class="bg-white/5 hover:bg-white/10 p-2 rounded-full text-white active:scale-90" aria-label="Tutup Player">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="video-container aspect-video">
+            <iframe id="iframeFallback" title="Video Player" class="w-full h-full hidden" allowfullscreen frameborder="0"></iframe>
+            <div id="playerLoading" class="absolute inset-0 flex items-center justify-center bg-black z-10">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
+                    <p class="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Menyiapkan Streaming...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 flex-1 flex flex-col bg-gradient-to-b from-slate-950 to-black">
+            <div class="mb-6">
+                <h3 id="videoTitle" class="text-white font-extrabold text-base uppercase leading-tight line-clamp-3 mb-2 tracking-tight">...</h3>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 text-[10px] font-bold border border-blue-600/30">HLS HD</span>
+                    <span class="px-2 py-0.5 rounded bg-white/5 text-slate-400 text-[10px] font-bold border border-white/10">Ultra Fast</span>
+                </div>
+            </div>
+            
+            <div class="mt-auto space-y-3">
+                <a id="btnDownload" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all active:scale-95 shadow-lg shadow-blue-900/20">
+                    <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                    UNDUH VIDEO
+                </a>
+                <button onclick="closePlayer()" class="w-full py-4 bg-slate-800 text-slate-300 rounded-2xl uppercase font-bold text-[10px] tracking-widest active:bg-slate-700 transition-all">KEMBALI KE BERANDA</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const API_KEY = '324754qf7ihkbj9wxlef7z';
+        const AD_LINK = 'https://tumbleddear.com/hmdadv66e?key=54c1cf18e87f36d96cacdd75ee15c0ca';
+        const PROXIES = ['', 'https://api.allorigins.win/raw?url=', 'https://corsproxy.io/?', 'https://api.codetabs.com/v1/proxy?quest='];
+
+        let state = { 
+            folders: [], 
+            currentFolder: 'all', 
+            isNavExpanded: false,
+            cache: new Map()
+        };
+
+        async function apiRequest(endpoint) {
+            const url = `https://doodapi.co/api/${endpoint}&key=${API_KEY}`;
+            if (state.cache.has(endpoint)) {
+                const cached = state.cache.get(endpoint);
+                if (Date.now() - cached.time < 300000) return cached.data;
+            }
+            
+            const controller = new AbortController();
+            const promises = PROXIES.map(proxy => {
+                const fullUrl = proxy ? proxy + encodeURIComponent(url) : url;
+                return fetch(fullUrl, { signal: controller.signal }).then(r => r.json());
+            });
+
+            try {
+                const result = await Promise.any(promises.map(p => p.then(v => {
+                    if (v.status === 200) return v.result;
+                    throw new Error('Fail');
+                })));
+                controller.abort();
+                state.cache.set(endpoint, { data: result, time: Date.now() });
+                return result;
+            } catch (e) { return null; }
+        }
+
+        async function init() {
+            lucide.createIcons();
+            const folderData = await apiRequest('folder/list?');
+            if (folderData && folderData.folders) {
+                state.folders = folderData.folders;
+                renderFolders();
+            }
+            loadVideos();
+        }
+
+        function renderFolders() {
+            const main = document.getElementById('mainFolders');
+            const drop = document.getElementById('dropdownList');
+            const btnMore = document.getElementById('btnMore');
+            
+            state.folders.forEach((f, i) => {
+                const btn = document.createElement('button');
+                btn.id = `btn-${f.fld_id}`;
+                btn.innerText = f.name;
+                btn.onclick = () => changeFolder(f.fld_id, btn);
+                if (i < 2) {
+                    btn.className = "nav-link uppercase";
+                    main.appendChild(btn);
+                } else {
+                    btn.className = "dropdown-item uppercase";
+                    drop.appendChild(btn);
+                    btnMore.classList.remove('hidden');
+                }
+            });
+        }
+
+        async function loadVideos() {
+            const grid = document.getElementById('videoGrid');
+            const folderParam = state.currentFolder === 'all' ? '' : `&fld_id=${state.currentFolder}`;
+            const endpoint = `file/list?page=1${folderParam}`;
+            
+            grid.style.opacity = '0';
+            
+            setTimeout(async () => {
+                const data = await apiRequest(endpoint);
+                if (data && data.files) {
+                    renderGrid(data.files);
+                } else {
+                    grid.innerHTML = '<div class="col-span-2 py-20 text-center text-slate-500 text-[10px] uppercase font-bold">Gagal memuat video</div>';
+                    grid.style.opacity = '1';
+                }
+            }, 300);
+        }
+
+        function renderGrid(files) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = files.map(v => `
+                <article class="bg-slate-900/40 border border-white/5 rounded-2xl overflow-hidden active:scale-95 transition-all duration-200" onclick="play('${v.file_code}', '${v.title.replace(/'/g, "\\'")}')">
+                    <div class="aspect-video relative bg-slate-800">
+                        <img src="${v.single_img}" alt="Thumbnail ${v.title}" loading="lazy" class="w-full h-full object-cover opacity-80" onerror="this.src='https://placehold.co/600x400/1e293b/475569?text=Video'">
+                        <span class="absolute bottom-2 right-2 bg-blue-600/70 backdrop-blur-sm text-[8px] font-black px-1.5 py-0.5 rounded text-white border border-blue-600/20 uppercase tracking-tighter">${v.length || 'HD'}</span>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-[10px] font-bold uppercase line-clamp-2 text-slate-300 tracking-tighter leading-snug">${v.title}</h3>
+                    </div>
+                </article>
+            `).join('');
+            
+            lucide.createIcons();
+            grid.style.opacity = '1';
+        }
+
+        function changeFolder(id, el) {
+            state.currentFolder = id;
+            document.querySelectorAll('.nav-link, .dropdown-item').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            if (state.isNavExpanded) toggleReadMore();
+            loadVideos();
+        }
+
+        function toggleReadMore() {
+            const container = document.getElementById('moreFoldersContainer');
+            const icon = document.getElementById('moreIcon');
+            state.isNavExpanded = container.classList.toggle('expanded');
+            icon.style.transform = state.isNavExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        async function play(code, title) {
+            const p = document.getElementById('player');
+            const ifrm = document.getElementById('iframeFallback');
+            const load = document.getElementById('playerLoading');
+            document.getElementById('videoTitle').innerText = title;
+            document.getElementById('btnDownload').href = AD_LINK;
+            p.classList.remove('hidden');
+            p.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            load.classList.remove('hidden');
+            ifrm.classList.remove('hidden');
+            ifrm.src = `https://dood.li/e/${code}`;
+            ifrm.onload = () => load.classList.add('hidden');
+        }
+
+        function closePlayer() {
+            const p = document.getElementById('player');
+            p.classList.add('hidden');
+            document.getElementById('iframeFallback').src = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('search').oninput = (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll('#videoGrid > article').forEach(item => {
+                item.style.display = item.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+            });
+        };
+
+        init();
+    </script>
+</body>
+</html>
